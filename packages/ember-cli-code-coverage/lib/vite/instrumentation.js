@@ -80,11 +80,19 @@ function instrumentationPlugin(options = {}) {
       if (!babelTransformSync || !istanbulPluginPath) return null;
       if (!shouldInstrument(id, extensions, exclude)) return null;
 
+      let inputSourceMap;
+      try {
+        inputSourceMap = this.getCombinedSourcemap();
+      } catch {
+        inputSourceMap = undefined;
+      }
+
       try {
         const result = babelTransformSync(code, {
           filename: id,
           babelrc: false,
           configFile: false,
+          inputSourceMap,
           plugins: [
             [
               istanbulPluginPath,
